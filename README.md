@@ -1,46 +1,29 @@
-# Getting Started with Create React App
+# Meme Factory · Telegram Mini App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Интерфейс для заказчиков и авторов: заказчик публикует проект, автор сдаёт выполненное задание, заказчик принимает результат или возвращает его с комментарием. Обе стороны видят изменения в журнале.
 
-## Available Scripts
+## Демо без Telegram и кошелька
 
-In the project directory, you can run:
+Скачайте [автономный сценарий DEMO-21](docs/demo/index.html) и откройте его браузером. Сдайте работу как автор, переключитесь на заказчика и верните её на доработку. Затем отправьте исправление и примите его. Пять записей в журнале показывают путь от создания задания до приёмки.
 
-### `yarn start`
+Сценарий работает на вымышленных данных без сети, регистрации, Telegram и финансовых операций. Это отдельная модель потока, а не работающий сервер или запись производственного приложения. Публичный API: [meme-factory-back](https://github.com/K0rzet/meme-factory-back).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Что смотреть в коде
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- [Диалог приёмки](src/pages/ProjectLogsPage/components/RejectApproveTaskSection.tsx) разделяет одобрение и возврат, отправляет решение с комментарием и сигнализирует журналу об изменении.
+- [Журнал проекта](src/pages/ProjectLogsPage/ProjectLogsPage.tsx) получает данные проекта и ход работы отдельно. Он показывает события, а состояние загрузки и ошибки не смешивает с содержимым события.
+- [Мутации приёмки](src/shared/utils/api/hooks/task/useApproveTaskCompletion.ts) и [возврата](src/shared/utils/api/hooks/task/useRejectTaskCompletion.ts) обрабатывают ответ API и обновляют состояние интерфейса. Роли и допустимость операций определяются на сервере.
 
-### `yarn test`
+Это командный проект. Изменения в интерфейсе приёмки видны в [истории K0rzet](https://github.com/K0rzet/meme-factory-front/commits/main/src/pages/ProjectLogsPage/components/RejectApproveTaskSection.tsx); эти изменения не означают единоличного авторства всего продукта.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Сборка клиента
 
-### `yarn build`
+React 18, TypeScript, Create React App 5, React Router, Radix UI и TanStack Query. Используйте Node.js 20 и Yarn Classic 1.22:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+yarn install --frozen-lockfile
+yarn build
+yarn test --watchAll=false --passWithNoTests
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Последняя команда вызывает настроенный тест-раннер, но не обещает наличия тестов. При необходимости запустите клиент через `yarn react-scripts start` (обычно `http://localhost:3000`); это обходит привязанный к Windows синтаксис исходного start-скрипта. Текущий клиент использует [конфигурацию Axios](src/shared/utils/api/api.ts), а рабочие сценарии зависят от Telegram init data и API. Для автономного сценария выше переменные окружения не требуются.

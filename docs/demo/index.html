@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meme Factory · Приёмка задания</title><style>
+:root{color-scheme:light;--bg:#edf3f3;--ink:#162c35;--muted:#415761;--line:#c7dadb;--active:#0c695c;--paper:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}.shell{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,2.7rem)}header{border-bottom:1px solid var(--line);margin-bottom:1.6rem;padding-bottom:1.1rem}h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.1;margin:.6rem 0}h2{font-size:1.4rem;margin:0 0 .6rem}.kicker{text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-size:.81rem;color:var(--active)}p{max-width:62ch}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin:1.1rem 0}.card{padding:1.2rem;background:var(--paper);border:1px solid var(--line);border-radius:1rem}button,select{font:inherit;border:1px solid var(--active);border-radius:.5rem;padding:.53rem .76rem;background:white;color:var(--active);font-weight:650}button:not(:disabled){cursor:pointer}button:disabled{opacity:.45}button[aria-pressed=true],button.primary{background:var(--active);color:#fff}button:focus-visible,select:focus-visible{outline:3px solid #d1813c;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}.num{font-size:1.55rem;font-weight:750}.note{font-weight:640}.list{padding-left:1.4rem}.list li{padding:.32rem 0}.warn{color:#8f340f}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:.24rem;margin:.5rem 0 1rem}.slot{min-height:.6rem;border-radius:.2rem;background:#dce7e7}.used{background:#167e6b}.role{display:flex;flex-wrap:wrap;gap:.5rem}small{display:block;color:var(--muted)}
+</style></head><body><main class="shell"><header><div class="kicker">Сценарий на вымышленных данных</div><h1>Приёмка задания</h1><p class="muted">Задание DEMO-21 · Короткий анонс вымышленного фестиваля. Модель сценария без Telegram, кошелька, переводов или подключения к API.</p></header>
+<div class="grid"><section class="card"><h2>Участники</h2><div class="role" role="group" aria-label="Выбрать роль"><button type="button" id="creator" aria-pressed="true">Автор</button><button type="button" id="host" aria-pressed="false">Заказчик</button></div><p id="status" class="num" aria-live="polite"></p><p id="detail" class="muted"></p><div class="actions"><button type="button" id="submit" class="primary">Сдать работу</button><button type="button" id="reject">Вернуть с комментарием</button><button type="button" id="approve" class="primary">Принять исправление</button></div></section>
+<section class="card"><h2>Журнал задания</h2><p class="muted">Обе роли видят один и тот же порядок событий.</p><ol id="events" class="list" aria-live="polite"></ol><button type="button" id="reset">Начать заново</button></section></div></main><script>
+"use strict";
+
+const initial = () => ({stage:"draft", role:"creator", events:["Задание создано: анонс фестиваля"]});
+const actions = {
+  draft: {role:"creator", action:"submit", next:"submitted", entry:"Автор сдал первый вариант"},
+  submitted: {role:"host", action:"reject", next:"returned", entry:"Заказчик вернул: увеличьте текст в финальном кадре"},
+  returned: {role:"creator", action:"submit", next:"revised", entry:"Автор отправил исправленную работу"},
+  revised: {role:"host", action:"approve", next:"approved", entry:"Заказчик принял исправление"}
+};
+const stages = {draft:["В работе","Автор может отправить первый вариант."], submitted:["На проверке","Переключитесь на заказчика, чтобы вернуть первый вариант."], returned:["На доработке","Автор видит комментарий в журнале и может сдать ещё раз."], revised:["Повторная проверка","Заказчик может принять исправленный вариант."], approved:["Принято","История приёмки сохранена в журнале этой страницы."]};
+function makeNext(state, action) {
+  if (action === "reset") return initial();
+  if (action === "host" || action === "creator") return {...state, role:action};
+  const rule = actions[state.stage];
+  if (!rule || rule.role !== state.role || rule.action !== action) return state;
+  return {...state, stage:rule.next, events:[...state.events, rule.entry]};
+}
+let data = initial();
+const $ = id => document.getElementById(id);
+function render() {
+  const [label, detail] = stages[data.stage];
+  $("status").textContent = label;
+  $("detail").textContent = detail;
+  for (const role of ["creator", "host"]) $(role).setAttribute("aria-pressed", String(data.role === role));
+  for (const action of ["submit", "reject", "approve"]) $(action).disabled = actions[data.stage]?.action !== action || actions[data.stage]?.role !== data.role;
+  const items = data.events.map(event => { const li = document.createElement("li"); li.textContent = event; return li; });
+  $("events").replaceChildren(...items);
+}
+for (const name of ["creator", "host", "submit", "reject", "approve", "reset"]) {
+  $(name).addEventListener("click", () => { data = makeNext(data, name); render(); });
+}
+render();
+</script></body></html>
