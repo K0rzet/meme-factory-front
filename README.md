@@ -17,7 +17,7 @@
 ## Что смотреть в коде
 
 - [Диалог приёмки](src/pages/ProjectLogsPage/components/RejectApproveTaskSection.tsx) разделяет одобрение и возврат, отправляет решение с комментарием и сигнализирует журналу об изменении.
-- [Журнал проекта](src/pages/ProjectLogsPage/ProjectLogsPage.tsx) получает данные проекта и ход работы отдельно. Он показывает события, а состояние загрузки и ошибки не смешивает с содержимым события.
+- [Журнал проекта](src/pages/ProjectLogsPage/ProjectLogsPage.tsx) отображает события по проекту и автору. В текущей ветке `main` вызов API для [загрузки событий](src/shared/utils/api/hooks/project/useGetProjectProgress.ts) отключён. Чтобы посмотреть весь сценарий приёмки без Telegram и API, используйте автономное демо выше.
 - [Мутации приёмки](src/shared/utils/api/hooks/task/useApproveTaskCompletion.ts) и [возврата](src/shared/utils/api/hooks/task/useRejectTaskCompletion.ts) обрабатывают ответ API и обновляют состояние интерфейса. Роли и допустимость операций определяются на сервере.
 
 Это командный проект. Изменения в интерфейсе приёмки видны в [истории K0rzet](https://github.com/K0rzet/meme-factory-front/commits/main/src/pages/ProjectLogsPage/components/RejectApproveTaskSection.tsx); эти изменения не означают единоличного авторства всего продукта.
